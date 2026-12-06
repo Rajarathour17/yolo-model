@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import axios from "axios";
 import Dropzone from "./components/Dropzone";
 
+const API_URL =
+  process.env.REACT_APP_API_URL || "https://yolo-model-5.onrender.com";
+
 function App() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -23,9 +26,12 @@ function App() {
       formData.append("file", selectedFile);
 
       const response = await axios.post(
-        `http://127.0.0.1:8000/predict/${modelType}`,
+        `${API_URL}/predict/${modelType}`,
         formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          timeout: 120000, // 2 min, covers Render free-tier cold start
+        }
       );
 
       if (response.data.status === "success") {
@@ -37,9 +43,12 @@ function App() {
       }
     } catch (error) {
       console.error(error);
-      alert("Error connecting to backend!");
+      alert(
+        "Error connecting to backend! If this is the first request, the server may be waking up. Wait a minute and try again."
+      );
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleDownload = () => {
