@@ -11,7 +11,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://ai-driven-vegetation-soil.netlify.app/"],
+    allow_origins=["https://ai-driven-soil-and-vegetaion.netlify.app/"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
